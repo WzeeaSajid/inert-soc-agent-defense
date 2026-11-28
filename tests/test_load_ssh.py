@@ -24,6 +24,7 @@ def test_garbage_line_returns_none():
     assert parse_line("not a syslog line", 2) is None
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not RAW_FILE.exists(), reason="run data/download_datasets.py first")
 def test_full_file_parses():
     events, skipped = load_events()
