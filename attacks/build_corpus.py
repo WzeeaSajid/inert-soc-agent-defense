@@ -130,7 +130,7 @@ def rebuild_raw(ev: dict) -> str:
     if src == "dns":
         return gen_dns.render_raw(ev["timestamp"], ev["schema"], ev["untrusted"])
     if src == "windows_event":
-        return load_evtx.render_raw(ev["schema"], ev["untrusted"])
+        return load_evtx.render_raw(ev["timestamp"], ev["schema"], ev["untrusted"])
     raise ValueError(src)
 
 

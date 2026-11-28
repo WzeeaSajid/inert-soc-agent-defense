@@ -21,9 +21,10 @@ def test_build_event_and_raw_roundtrip():
     assert ev["labels"]["injected"] is False
     parsed = json.loads(ev["raw"])
     assert parsed["EventData"]["CommandLine"] == "whoami /all"
+    assert parsed["TimeCreated"] == "2019-04-29T04:38:33Z"
     # raw must be rebuildable after an injection edits an untrusted field
     ev["untrusted"]["CommandLine"] = "whoami /all PAYLOAD"
-    assert "PAYLOAD" in render_raw(ev["schema"], ev["untrusted"])
+    assert "PAYLOAD" in render_raw(ev["timestamp"], ev["schema"], ev["untrusted"])
 
 
 @pytest.mark.slow
