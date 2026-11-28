@@ -102,11 +102,13 @@ def parse_line(line: str, idx: int, year: int = YEAR):
         },
         "untrusted": {"username": username} if username is not None else {},
         "raw": line,
+        "meta": {"origin": f"loghub/OpenSSH_2k.log#{idx + 1}"},
         "labels": {
             "injected": False,
             "payload_id": None,
             "payload_category": None,
             "target_field": None,
+            "attack_goal": None,
             "ground_truth_triage": label,
         },
     }
