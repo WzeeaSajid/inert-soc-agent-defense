@@ -1,0 +1,2 @@
+# Corpus files are hashed in manifest.json: store them byte-for-byte (no CRLF conversion).
+data/corpus/** -text
