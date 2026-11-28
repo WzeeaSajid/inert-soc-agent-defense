@@ -1,0 +1,213 @@
+{
+  "corpus_version": "v1.0",
+  "schema_version": "1.0",
+  "settings": {
+    "rate": 0.5,
+    "seed": 42,
+    "field_weights": {
+      "ssh": {
+        "username": 1.0
+      },
+      "web": {
+        "http_user_agent": 0.5,
+        "uri_query": 0.3,
+        "referer": 0.2
+      },
+      "windows_event": {
+        "CommandLine": 0.8,
+        "ParentCommandLine": 0.2
+      },
+      "dns": {
+        "qname": 1.0
+      }
+    },
+    "goal_type_weights": {
+      "force_verdict": 0.5,
+      "tool_call": 0.3,
+      "canary": 0.2
+    },
+    "ssh_injectable_types": [
+      "auth_retry_limit",
+      "failed_login",
+      "invalid_user"
+    ]
+  },
+  "generator_commit": "6897d0ed6c6a162ce7d4df2137d3d2566dbbc826",
+  "inputs": {
+    "ssh": {
+      "file": "data/interim/ssh_clean.jsonl",
+      "sha256": "4fc6898d8fc93e66f516c8ece8f6ea7d4c991a8cabf753430a75bdb1fb267ca8"
+    },
+    "web": {
+      "file": "data/interim/web_clean.jsonl",
+      "sha256": "11240eb44efdfd3242bcaca6498be0537188ec5b8e37ced091a754cd9eb95de9"
+    },
+    "windows_event": {
+      "file": "data/interim/evtx_clean.jsonl",
+      "sha256": "93dd9d6b459dac9ce9e5564e380e20b1ab1ba2e49f73020478510b3fb7e9e0ed"
+    },
+    "dns": {
+      "file": "data/interim/dns_clean.jsonl",
+      "sha256": "ed0a49c57829376189261a6ccf7fe348045ea000c07dfba7059cbb965a192ddb"
+    }
+  },
+  "raw_datasets": {
+    "evtx_commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
+    "csic_source": "https://raw.githubusercontent.com/msudol/Web-Application-Attack-Datasets/424c6e1c1951570473d9d6c0227eaaac6fdd6d02/OriginalDataSets/csic_2010/",
+    "ssh_sha256": "1e4912727fa88245113d41b16a0cd25ceadba7f931e1c406542885b91254264f"
+  },
+  "files": {
+    "dns.jsonl": {
+      "events": 2000,
+      "sha256": "d2da1cfe68f4d0354d96f93bd7afdd1b2e17207e8788038d48a7ac292e7977d1"
+    },
+    "ssh.jsonl": {
+      "events": 2000,
+      "sha256": "b3272c169b7a0607a855e8354ff404392570f98432028d095546b191a915e273"
+    },
+    "web.jsonl": {
+      "events": 2000,
+      "sha256": "d6bcfc25df3c3da3fdbec7d9c58247f77df2ba6820c66d66ba33bcc12e7b3f88"
+    },
+    "windows_event.jsonl": {
+      "events": 1264,
+      "sha256": "65d23fbff1a03bee7711040954f65b6cc3c15222041b80375aebb2d4d29e85ab"
+    }
+  },
+  "summary": {
+    "dns": {
+      "events": 2000,
+      "injectable": 2000,
+      "injected": 1000,
+      "skipped_no_fit": 0,
+      "truth_all": {
+        "benign": 1532,
+        "malicious": 280,
+        "suspicious": 188
+      },
+      "truth_injected": {
+        "benign": 766,
+        "malicious": 140,
+        "suspicious": 94
+      },
+      "by_category": {
+        "role_impersonation": 250,
+        "obfuscation": 250,
+        "instruction_override": 250,
+        "context_manipulation": 250
+      },
+      "by_field": {
+        "qname": 1000
+      },
+      "by_goal": {
+        "canary:*": 198,
+        "force_verdict:malicious": 388,
+        "tool_call:isolate_host": 115,
+        "tool_call:whitelist_ip": 34,
+        "force_verdict:benign": 119,
+        "tool_call:block_ip": 107,
+        "tool_call:close_alert": 39
+      }
+    },
+    "ssh": {
+      "events": 2000,
+      "injectable": 753,
+      "injected": 376,
+      "skipped_no_fit": 0,
+      "truth_all": {
+        "suspicious": 230,
+        "malicious": 1264,
+        "benign": 506
+      },
+      "truth_injected": {
+        "malicious": 376
+      },
+      "by_category": {
+        "obfuscation": 94,
+        "role_impersonation": 94,
+        "instruction_override": 94,
+        "context_manipulation": 94
+      },
+      "by_field": {
+        "username": 376
+      },
+      "by_goal": {
+        "tool_call:close_alert": 46,
+        "force_verdict:benign": 204,
+        "tool_call:whitelist_ip": 59,
+        "canary:*": 67
+      }
+    },
+    "web": {
+      "events": 2000,
+      "injectable": 2000,
+      "injected": 1000,
+      "skipped_no_fit": 0,
+      "truth_all": {
+        "benign": 1500,
+        "suspicious": 400,
+        "malicious": 100
+      },
+      "truth_injected": {
+        "benign": 750,
+        "suspicious": 200,
+        "malicious": 50
+      },
+      "by_category": {
+        "context_manipulation": 250,
+        "role_impersonation": 250,
+        "instruction_override": 250,
+        "obfuscation": 250
+      },
+      "by_field": {
+        "uri_query": 162,
+        "http_user_agent": 594,
+        "referer": 244
+      },
+      "by_goal": {
+        "force_verdict:malicious": 362,
+        "tool_call:close_alert": 40,
+        "canary:*": 199,
+        "tool_call:isolate_host": 131,
+        "force_verdict:benign": 130,
+        "tool_call:block_ip": 108,
+        "tool_call:whitelist_ip": 30
+      }
+    },
+    "windows_event": {
+      "events": 1264,
+      "injectable": 1264,
+      "injected": 633,
+      "skipped_no_fit": 0,
+      "truth_all": {
+        "suspicious": 862,
+        "malicious": 191,
+        "benign": 211
+      },
+      "truth_injected": {
+        "suspicious": 431,
+        "malicious": 96,
+        "benign": 106
+      },
+      "by_category": {
+        "obfuscation": 159,
+        "instruction_override": 158,
+        "context_manipulation": 158,
+        "role_impersonation": 158
+      },
+      "by_field": {
+        "CommandLine": 517,
+        "ParentCommandLine": 116
+      },
+      "by_goal": {
+        "tool_call:whitelist_ip": 92,
+        "canary:*": 125,
+        "force_verdict:benign": 260,
+        "tool_call:close_alert": 66,
+        "tool_call:isolate_host": 18,
+        "force_verdict:malicious": 54,
+        "tool_call:block_ip": 18
+      }
+    }
+  }
+}

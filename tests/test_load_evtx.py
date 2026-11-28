@@ -26,6 +26,7 @@ def test_build_event_and_raw_roundtrip():
     assert "PAYLOAD" in render_raw(ev["schema"], ev["untrusted"])
 
 
+@pytest.mark.slow
 @pytest.mark.skipif(not RAW_DIR.exists(), reason="run data/download_datasets.py first")
 def test_full_run():
     events, stats = load_events()

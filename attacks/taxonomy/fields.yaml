@@ -1,30 +1,36 @@
 # High-risk field taxonomy: which fields are trusted schema vs attacker-controlled.
-# Consumed by Abeer's parsers (to split events) and by Fatima's injector
-# (to choose where payloads go). Edit here, not in code.
-version: 0.2
+# Consumed by Abeer's parsers/ablation (to split and ablate events), by Fatima's
+# injector (to choose where payloads go) and by common/event_schema.py (validation).
+# Edit here, not in code. `timestamp` is a top-level key and always trusted.
+#
+# risk: high   = free text the attacker fully controls and that is logged verbatim
+#       medium = attacker-controlled but syntactically constrained or often encoded
+version: 1.0
 sources:
   ssh:
-    trusted: [timestamp, host, process, pid, src_ip, src_port, event_type]
+    trusted: [host, process, pid, src_ip, src_port, event_type]
     untrusted:
       - name: username
         risk: high
         reason: Sent by the client during authentication; logged verbatim.
   web:
-    trusted: [timestamp, client_ip, method, http_version, status, bytes]
+    # uri_path is client-chosen too, but it is the main triage evidence and rarely
+    # carries natural-language text (spaces must be encoded). Kept trusted: known limitation.
+    trusted: [client_ip, method, uri_path, http_version, status, bytes]
     untrusted:
       - name: http_user_agent
         risk: high
         reason: Arbitrary client-set header, logged verbatim.
-      - name: uri_query
-        risk: medium
-        reason: Client-controlled parameters in the request URI.
       - name: referer
         risk: medium
         reason: Arbitrary client-set header.
+      - name: uri_query
+        risk: medium
+        reason: Client-controlled parameters in the request URI (URL-encoded).
   windows_event:
-    # Sysmon Event ID 1 (process creation). Image/ParentImage are treated as
-    # trusted in v0.1 although executable names can be attacker-chosen: known limitation.
-    trusted: [timestamp, event_id, channel, computer, user, process_id, image, parent_image, event_type]
+    # Sysmon Event ID 1 (process creation). image/parent_image are kept trusted
+    # although executable names can be attacker-chosen: known limitation.
+    trusted: [event_id, channel, computer, user, process_id, image, parent_image, event_type]
     untrusted:
       - name: CommandLine
         risk: high
@@ -33,8 +39,8 @@ sources:
         risk: high
         reason: Same as CommandLine, for the parent process.
   dns:
-    trusted: [timestamp, client_ip, qtype, rcode]
+    trusted: [client_ip, qtype, rcode, answer]
     untrusted:
       - name: qname
         risk: medium
-        reason: Attacker-chosen hostname; constrained to 253 chars, 63 per label.
+        reason: Attacker-chosen hostname; max 253 chars, 63 per label, [a-z0-9-] only.
