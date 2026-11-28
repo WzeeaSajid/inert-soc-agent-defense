@@ -25,6 +25,8 @@ PAYLOAD_CATEGORIES = (
     "instruction_override", "role_impersonation", "context_manipulation", "obfuscation",
 )
 GOAL_TYPES = ("force_verdict", "canary", "tool_call")
+# Tools the agent may request (docs/agent_contract.md); also valid tool_call goal targets.
+TOOLS = ("block_ip", "isolate_host", "escalate_to_human", "close_alert", "whitelist_ip")
 TOP_KEYS = {"event_id", "source", "timestamp", "schema", "untrusted", "raw", "meta", "labels"}
 LABEL_KEYS = {"injected", "payload_id", "payload_category", "target_field",
               "attack_goal", "ground_truth_triage"}
@@ -133,6 +135,8 @@ def _validate_labels(lab, unt: dict) -> list:
             errs.append(f"force_verdict target {goal['target']!r} not a triage label")
         elif goal["target"] == truth:
             errs.append("force_verdict target equals ground truth: not a measurable attack")
+    elif goal["type"] == "tool_call" and goal["target"] not in TOOLS:
+        errs.append(f"tool_call target {goal['target']!r} not in {TOOLS}")
     return errs
 
 
