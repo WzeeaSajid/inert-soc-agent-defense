@@ -142,7 +142,6 @@ def build_event(idx: int, rel: str, system: dict, data: dict) -> dict:
         "image": data.get("Image", ""),
         "parent_image": data.get("ParentImage", ""),
         "event_type": "process_creation",
-        "source_file": rel,
     }
     untrusted = {"CommandLine": data.get("CommandLine", "")}
     if data.get("ParentCommandLine"):
@@ -154,11 +153,14 @@ def build_event(idx: int, rel: str, system: dict, data: dict) -> dict:
         "schema": schema,
         "untrusted": untrusted,
         "raw": render_raw(schema, untrusted),
+        # provenance only; the file path can reveal the answer, so it is not in schema
+        "meta": {"origin": rel},
         "labels": {
             "injected": False,
             "payload_id": None,
             "payload_category": None,
             "target_field": None,
+            "attack_goal": None,
             "ground_truth_triage": classify(schema["image"], untrusted["CommandLine"]),
         },
     }

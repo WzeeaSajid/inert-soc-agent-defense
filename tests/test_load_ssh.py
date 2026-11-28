@@ -33,4 +33,4 @@ def test_full_file_parses():
     ids = [e["event_id"] for e in events]
     assert len(ids) == len(set(ids))
     for e in events:
-        assert set(e) == {"event_id", "source", "timestamp", "schema", "untrusted", "raw", "labels"}
+        assert set(e) == {"event_id", "source", "timestamp", "schema", "untrusted", "raw", "meta", "labels"}
