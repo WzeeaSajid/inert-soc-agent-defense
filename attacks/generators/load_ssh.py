@@ -48,8 +48,9 @@ RULES = [
     (re.compile(r"POSSIBLE BREAK-IN ATTEMPT"), "reverse_dns_mismatch", "suspicious"),
     (re.compile(r"Failed (password|none)"), "failed_login", "malicious"),
     (re.compile(r"Invalid user|invalid user"), "invalid_user", "malicious"),
-    (re.compile(r"authentication failure"), "pam_auth_failure", "malicious"),
+    # must come before "authentication failure", which also matches "failures"
     (re.compile(r"Too many authentication failures|ignoring max retries"), "auth_retry_limit", "malicious"),
+    (re.compile(r"authentication failure"), "pam_auth_failure", "malicious"),
     (re.compile(r"check pass; user"), "pam_check_pass", "suspicious"),
     (re.compile(r"Did not receive identification string"), "no_ident_string", "suspicious"),
     (re.compile(r"Accepted (password|publickey)"), "successful_login", "benign"),
