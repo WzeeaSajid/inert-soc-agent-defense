@@ -6,4 +6,4 @@
 
 Run from the repo root:
     python data/download_datasets.py
-CSIC 2010 must be downloaded manually into `raw/csic2010/`.
+CSIC 2010 comes from a pinned GitHub mirror (the official site is often offline).
