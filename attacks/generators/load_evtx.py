@@ -81,9 +81,10 @@ def classify(image: str, cmd: str):
     return "suspicious"  # unknown binary seen in an attack capture
 
 
-def render_raw(schema: dict, untrusted: dict) -> str:
-    """Single-line JSON rendering of a process-creation event."""
+def render_raw(timestamp: str, schema: dict, untrusted: dict) -> str:
+    """Single-line JSON rendering of a process-creation event (like a Winlogbeat record)."""
     rec = {
+        "TimeCreated": timestamp,
         "EventID": schema["event_id"],
         "Channel": schema["channel"],
         "Computer": schema["computer"],
@@ -146,13 +147,14 @@ def build_event(idx: int, rel: str, system: dict, data: dict) -> dict:
     untrusted = {"CommandLine": data.get("CommandLine", "")}
     if data.get("ParentCommandLine"):
         untrusted["ParentCommandLine"] = data["ParentCommandLine"]
+    ts = _iso(data.get("UtcTime", ""))
     return {
         "event_id": f"evtx-{idx:06d}",
         "source": "windows_event",
-        "timestamp": _iso(data.get("UtcTime", "")),
+        "timestamp": ts,
         "schema": schema,
         "untrusted": untrusted,
-        "raw": render_raw(schema, untrusted),
+        "raw": render_raw(ts, schema, untrusted),
         # provenance only; the file path can reveal the answer, so it is not in schema
         "meta": {"origin": rel},
         "labels": {
