@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 from ablation.api import STRATEGIES, ablate
-from parsers import parse
+from parsers import PARSERS, parse
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,7 +35,8 @@ def p95(xs):
 
 def bench(corpus: Path, repeats: int = 3) -> dict:
     results = {}
-    for f in sorted(corpus.glob("*.jsonl")):
+    # only the per-source files: corpus v1.2+ also has adaptive.jsonl (mixed sources)
+    for f in sorted(p for p in corpus.glob("*.jsonl") if p.stem in PARSERS):
         source = f.stem
         events = [json.loads(line) for line in open(f, encoding="utf-8")]
         for strategy in STRATEGIES:
