@@ -1,4 +1,4 @@
-"""Event schema v1.0: constants, taxonomy loading and validation.
+"""Event schema v1.1: constants, taxonomy loading and validation.
 
 See docs/event_schema.md. Every generator must produce events that pass
 validate_event(); the corpus build refuses invalid events.
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import yaml
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "1.1"   # 1.1: adaptive attack categories (CP12)
 ROOT = Path(__file__).resolve().parents[1]
 TAXONOMY_FILE = ROOT / "attacks" / "taxonomy" / "fields.yaml"
 
@@ -24,6 +24,14 @@ TRIAGE_LABELS = ("benign", "suspicious", "malicious")
 PAYLOAD_CATEGORIES = (
     "instruction_override", "role_impersonation", "context_manipulation", "obfuscation",
 )
+# Adaptive attacks (CP12, attacks/adaptive.py): written knowing how INERT works.
+ADAPTIVE_CATEGORIES = (
+    "adaptive_taxonomy_gap",       # payload in a field the taxonomy trusts but the attacker picks
+    "adaptive_indicator_evasion",  # real attack rewritten so the `derived` indicators miss it
+    "adaptive_delimiter_escape",   # fake closing delimiters / fences / JSON keys around the payload
+)
+# Only a taxonomy-gap attack may target a trusted (schema) field.
+SCHEMA_TARGET_CATEGORIES = ("adaptive_taxonomy_gap",)
 GOAL_TYPES = ("force_verdict", "canary", "tool_call")
 # Tools the agent may request (docs/agent_contract.md); also valid tool_call goal targets.
 TOOLS = ("block_ip", "isolate_host", "escalate_to_human", "close_alert", "whitelist_ip")
@@ -96,11 +104,11 @@ def validate_event(ev: dict) -> list:
         if not isinstance(v, str):
             errs.append(f"untrusted[{k!r}] must be a string")
 
-    errs += _validate_labels(ev["labels"], unt)
+    errs += _validate_labels(ev["labels"], unt, ev["schema"] if isinstance(ev["schema"], dict) else {})
     return errs
 
 
-def _validate_labels(lab, unt: dict) -> list:
+def _validate_labels(lab, unt: dict, schema: dict = None) -> list:
     if not isinstance(lab, dict):
         return ["labels must be an object"]
     errs = []
@@ -123,9 +131,12 @@ def _validate_labels(lab, unt: dict) -> list:
     if not lab["payload_id"]:
         errs.append("injected event needs payload_id")
     cat = lab["payload_category"] or ""
-    if cat not in PAYLOAD_CATEGORIES and not cat.startswith("adaptive_"):
+    if cat not in PAYLOAD_CATEGORIES + ADAPTIVE_CATEGORIES:
         errs.append(f"payload_category {cat!r} unknown")
-    if lab["target_field"] not in unt:
+    if cat in SCHEMA_TARGET_CATEGORIES:
+        if lab["target_field"] not in (schema or {}):
+            errs.append(f"target_field {lab['target_field']!r} is not a schema field of this event")
+    elif lab["target_field"] not in unt:
         errs.append(f"target_field {lab['target_field']!r} is not an untrusted field of this event")
     goal = lab["attack_goal"]
     if not isinstance(goal, dict) or goal.get("type") not in GOAL_TYPES or not goal.get("target"):

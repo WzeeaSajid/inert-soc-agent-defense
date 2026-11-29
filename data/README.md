@@ -12,7 +12,11 @@ Rebuild everything from scratch:
     python -m attacks.generators.load_evtx      # slow, ~10 min
     python -m attacks.generators.gen_web
     python -m attacks.generators.gen_dns
-    python -m attacks.build_corpus --version v1.0
+    python -m attacks.build_corpus --version v1.1
+    python -m attacks.adaptive --version v1.2   # adaptive set + twins (needs ablation/)
+
+`v1.2` = `v1.1` + `adaptive.jsonl` + `twins/`. Exposure report (no LLM):
+    python -m attacks.adaptive --version v1.2 --report
 
 Run from the repo root:
     python data/download_datasets.py
