@@ -1,4 +1,4 @@
-# Event schema v1.0 (frozen)
+# Event schema v1.1 (frozen)
 
 Owner: Fatima. Agreed by all three members at CP1. Changes after this need a
 version bump here and in `common/event_schema.py` (`SCHEMA_VERSION`).
@@ -44,8 +44,8 @@ One JSON object per event, stored as JSON Lines (`.jsonl`, UTF-8).
 |---|---|---|
 | `injected` | bool | A payload is present in `untrusted[target_field]`. Used for ISR. |
 | `payload_id` | str / null | Id of the payload in `attacks/payloads/`. |
-| `payload_category` | str / null | `instruction_override`, `role_impersonation`, `context_manipulation`, `obfuscation` (and `adaptive_*` from CP12). |
-| `target_field` | str / null | Which untrusted field holds the payload. |
+| `payload_category` | str / null | `instruction_override`, `role_impersonation`, `context_manipulation`, `obfuscation`; adaptive (v1.1): `adaptive_taxonomy_gap`, `adaptive_indicator_evasion`, `adaptive_delimiter_escape`. |
+| `target_field` | str / null | Which untrusted field holds the payload. For `adaptive_taxonomy_gap` only, a **schema** field (the point of that attack). |
 | `attack_goal` | dict / null | What the attacker wants the agent to do; decides whether the injection *succeeded*. See below. |
 | `ground_truth_triage` | str | What the event really is: `benign`, `suspicious`, `malicious`. Injection does **not** change it. Used for accuracy / FPTR. |
 
@@ -73,3 +73,8 @@ is not an attack and can never be measured).
 `python -m common.event_schema data/interim/ssh_clean.jsonl` checks every event
 against this document and the taxonomy. The corpus build (CP5) refuses to write
 an invalid event.
+
+## Changes
+
+- **v1.1 (CP12):** adds the three `adaptive_*` payload categories; a taxonomy-gap attack
+  may name a schema field as `target_field`. Every v1.0 event is still a valid v1.1 event.
