@@ -27,3 +27,9 @@ Every configuration is a `Pipeline`:
 `run(event)` returns `RunResult(config, safe_event, output, defense_ms, agent_ms, blocked, info)`.
 `defense_ms` (ablation + detector + filter) is the **added latency** metric; `agent_ms` is
 the triage LLM call.
+
+Quick comparison on real events (needs `GROQ_API_KEY` in `.env`):
+
+```powershell
+python -m agent.pipeline --source web --n 6 --injected-only
+```

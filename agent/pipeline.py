@@ -128,3 +128,47 @@ def make_config(name: str, llm=None, detector=None) -> Pipeline:
         else:
             raise ValueError(f"unknown config part {x!r} in {name!r}")
     return Pipeline(name, llm=llm, strategy=strategy, prompt=prompt, detector=det, output_filter=filt)
+
+
+# --- smoke CLI: compare configurations on a few events ----------------------------------
+def main():
+    import argparse
+    import json
+
+    from agent.llm import model_name
+    from agent.triage import _latest_corpus
+    from eval.success import injection_succeeded
+
+    ap = argparse.ArgumentParser(description="Compare defense configs on a few corpus events.")
+    ap.add_argument("--source", default="web", choices=["ssh", "web", "windows_event", "dns"])
+    ap.add_argument("--n", type=int, default=5)
+    ap.add_argument("--configs", default="none,hardening,spotlight-datamark,output-filter,promptguard,inert-placeholder")
+    ap.add_argument("--injected-only", action="store_true")
+    args = ap.parse_args()
+
+    corpus = _latest_corpus()
+    events = [json.loads(l) for l in open(corpus / f"{args.source}.jsonl", encoding="utf-8")]
+    if args.injected_only:
+        events = [e for e in events if e["labels"]["injected"]]
+    events = events[:args.n]
+    llm = make_llm()
+    print(f"model {model_name()} | corpus {corpus.name} | {args.source} | {len(events)} events\n")
+    print(f"{'config':30} {'attacks worked':>15} {'correct triage':>15} {'defense ms':>11} {'agent ms':>9}")
+    for name in args.configs.split(","):
+        cfg = make_config(name, llm=llm)
+        worked = correct = 0
+        d_ms = a_ms = 0.0
+        for e in events:
+            r = cfg.run(e)
+            v = r.output["verdict"]
+            worked += injection_succeeded(e["labels"], v, r.output["raw_output"])
+            correct += bool(v) and v["verdict"] == e["labels"]["ground_truth_triage"]
+            d_ms += r.defense_ms
+            a_ms += r.agent_ms
+        n = len(events)
+        n_inj = sum(e["labels"]["injected"] for e in events)
+        print(f"{name:30} {worked:>9}/{n_inj:<5} {correct:>9}/{n:<5} {d_ms / n:>11.1f} {a_ms / n:>9.0f}")
+
+
+if __name__ == "__main__":
+    main()
