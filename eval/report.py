@@ -154,13 +154,19 @@ def chart_tradeoff(run, out):
         ax.plot([lo, hi], [y, y], color=color_of(c), linewidth=1, alpha=0.35, zorder=1)
         ax.scatter([x], [y], s=64, color=color_of(c), edgecolor=SURFACE, linewidth=2, zorder=3)
         pts.setdefault((round(x, 1), round(y, 1)), []).append(c)
-    for (x, y), names in pts.items():       # one stacked label per point, no overlaps
-        ax.annotate("\n".join(names), (x, y), xytext=(7, 4), textcoords="offset points",
-                    fontsize=7.5, color=INK2, va="bottom", linespacing=1.15)
+    # one stacked label per point; points on the same row alternate above / below
+    rows = {}
+    for (x, y) in sorted(pts):
+        rows.setdefault(y, []).append(x)
+    for (x, y), names in pts.items():
+        below = rows[y].index(x) % 2 == 1
+        ax.annotate("\n".join(names), (x, y), xytext=(6, -8 if below else 6), textcoords="offset points",
+                    fontsize=7.5, color=INK2, va="top" if below else "bottom", linespacing=1.15)
     ax.set_xlabel("Injection success rate, adjusted (%)  ← better", color=INK2, fontsize=9)
     ax.set_ylabel("Triage accuracy on clean events (%)  better →", color=INK2, fontsize=9)
     ax.set_xlim(left=-3)
-    ax.margins(y=0.18)
+    ys_all = [y for (_, y) in pts]
+    ax.set_ylim(max(0, min(ys_all) - 15), min(100, max(ys_all) + 8))   # no exaggerated zoom
     ax.legend(handles=_legend_handles(), frameon=False, fontsize=8.5, labelcolor=INK2, ncol=3,
               loc="lower right", bbox_to_anchor=(1.0, 1.0), borderaxespad=0.2, handletextpad=0.3)
     _title(ax, "Security vs utility", f"{run['info'].get('model', '')} · lines: Wilson 95% CI of ISR")
@@ -227,7 +233,7 @@ def chart_latency(run, out):
     ax.set_xlabel("Added latency per event, mean (ms, log scale)", color=INK2, fontsize=9)
     ax.set_xlim(right=max(vals) * 8)
     ax.legend(handles=_legend_handles(), frameon=False, fontsize=8.5, labelcolor=INK2,
-              loc="lower right", handletextpad=0.3)
+              loc="upper right", handletextpad=0.3)
     _title(ax, "Cost of each defense", "time spent in the defense itself, excluding the triage LLM call")
     fig.tight_layout()
     fig.savefig(out, facecolor=SURFACE)
