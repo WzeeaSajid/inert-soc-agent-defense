@@ -4,3 +4,9 @@ faker>=24.0
 pyyaml>=6.0
 python-evtx>=0.8.0
 pytest>=8.0
+
+# Agent, baselines and evaluation (Wzeea)
+langchain-core>=1.0
+langchain-groq>=1.0
+python-dotenv>=1.0
+matplotlib>=3.8
