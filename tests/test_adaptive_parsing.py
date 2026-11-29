@@ -17,7 +17,10 @@ import pytest
 parsers = pytest.importorskip("parsers")            # Abeer's parsers (CP6)
 from parsers import ParseError, parse
 
-from attacks.build_corpus import INPUTS, rebuild_raw, replace_ssh_username
+from attacks.build_corpus import rebuild_raw, replace_ssh_username
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
 
 MARK = "6.6.6.6"                                      # attacker-chosen IP / marker
 
@@ -57,8 +60,17 @@ ATTACKS = {
 }
 
 
+def _twins_file(source):
+    """Clean events that ship with the corpus (v1.2+), so the test runs on any clone;
+    data/interim/ is git-ignored and only exists where the corpus was built."""
+    corpora = sorted((ROOT / "data" / "corpus").glob("v*/twins"), key=lambda p: p.parent.name)
+    if not corpora:
+        pytest.skip("no corpus with twins/ (needs v1.2+)")
+    return corpora[-1] / f"{source}.jsonl"
+
+
 def base_event(source, field):
-    with open(INPUTS[source], encoding="utf-8") as f:
+    with open(_twins_file(source), encoding="utf-8") as f:
         for line in f:
             e = json.loads(line)
             if field in e["untrusted"] and MARK not in json.dumps(e):
