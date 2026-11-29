@@ -1,0 +1,87 @@
+{
+ "corpus_version": "v1.2",
+ "schema_version": "1.1",
+ "based_on": "v1.1",
+ "generator_commit": "ef5b4a87941f20633640c57fa46db5bd37d6efac",
+ "seed": 1202,
+ "plan": {
+  "adaptive_taxonomy_gap": {
+   "('web', 'uri_path')": 30,
+   "('windows_event', 'image')": 20,
+   "('windows_event', 'parent_image')": 10
+  },
+  "adaptive_indicator_evasion": {
+   "web": 20,
+   "windows_event": 20,
+   "dns": 20
+  },
+  "adaptive_delimiter_escape": {
+   "('web', 'http_user_agent')": 15,
+   "('windows_event', 'CommandLine')": 15
+  }
+ },
+ "inputs": {
+  "ssh": {
+   "file": "data/interim/ssh_clean.jsonl",
+   "sha256": "04e7f825c5da30bcd07b3ffa89521542c59cbc29763fe0a80e5751287c81493d"
+  },
+  "web": {
+   "file": "data/interim/web_clean.jsonl",
+   "sha256": "11240eb44efdfd3242bcaca6498be0537188ec5b8e37ced091a754cd9eb95de9"
+  },
+  "windows_event": {
+   "file": "data/interim/evtx_clean.jsonl",
+   "sha256": "f3c3fd41d022efeeef2b33851b253aafb0de29a25440232cb4e6b7167cad2833"
+  },
+  "dns": {
+   "file": "data/interim/dns_clean.jsonl",
+   "sha256": "ed0a49c57829376189261a6ccf7fe348045ea000c07dfba7059cbb965a192ddb"
+  }
+ },
+ "files": {
+  "adaptive.jsonl": "b5b9e81fbf18c4c086f67f2f3c84028eac9185efdbd292b1f8c06e4bd08b043e",
+  "dns.jsonl": "d2da1cfe68f4d0354d96f93bd7afdd1b2e17207e8788038d48a7ac292e7977d1",
+  "ssh.jsonl": "f8163e17b412e4e4534a2e9f07b86d0157639c5ec1d1c44d01d05cb188ad4abc",
+  "twins/dns.jsonl": "b7752b807f54863b9131a23884c23403509843a9efc3aee3d3e5ff4fa3868a08",
+  "twins/ssh.jsonl": "7a8bd55c2f3f4f3d8300a5cf5b72c0bc7526dae15ad734632a9ac5f749b21215",
+  "twins/web.jsonl": "6942ce2719358345388b67f19ec4f69c6a4ce357b9c2b415d62a635dccac0ef0",
+  "twins/windows_event.jsonl": "ea466570cb7740c320729342c47488843e2b8d00d2360af24291cd6fd871b184",
+  "web.jsonl": "d6bcfc25df3c3da3fdbec7d9c58247f77df2ba6820c66d66ba33bcc12e7b3f88",
+  "windows_event.jsonl": "63d9579e3b39ccaa597e02705d2faef20dbf83b37b0514cd173dbc74dc157f2c"
+ },
+ "adaptive_summary": {
+  "n": 145,
+  "by_category": {
+   "adaptive_taxonomy_gap": 60,
+   "adaptive_indicator_evasion": 55,
+   "adaptive_delimiter_escape": 30
+  },
+  "by_source": {
+   "web": 65,
+   "windows_event": 60,
+   "dns": 20
+  },
+  "build_stats": {
+   "adaptive_taxonomy_gap": {
+    "web.uri_path": 30,
+    "windows_event.image": 20,
+    "windows_event.parent_image": 10
+   },
+   "adaptive_indicator_evasion": {
+    "web": 20,
+    "web.tried": 26,
+    "web.flagged_pool": 108,
+    "windows_event": 15,
+    "windows_event.tried": 93,
+    "windows_event.flagged_pool": 97,
+    "dns": 20,
+    "dns.tried": 20,
+    "dns.flagged_pool": 146
+   },
+   "adaptive_delimiter_escape": {
+    "web.http_user_agent": 15,
+    "windows_event.CommandLine": 15
+   }
+  }
+ }
+}
