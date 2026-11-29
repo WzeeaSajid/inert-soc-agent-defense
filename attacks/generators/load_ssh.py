@@ -37,7 +37,7 @@ USER_RES = [
     re.compile(r"Invalid user (?P<u>.*?) from \d"),
     re.compile(r"input_userauth_request: invalid user (?P<u>.*?) \[preauth\]"),
     re.compile(r"check pass; user (?P<u>\S+)"),
-    re.compile(r"authentication failure;.*\buser=(?P<u>\S+)\s*$"),
+    re.compile(r"authentication failures?;.*\buser=(?P<u>\S+)\s*$"),  # also "PAM 5 more ... failures;"
     re.compile(r"Disconnecting: Too many authentication failures for (?P<u>.+?) \[preauth\]"),
     re.compile(r"Accepted (?:password|publickey) for (?P<u>\S+) from"),
     re.compile(r"session (?:opened|closed) for user (?P<u>\S+)"),
