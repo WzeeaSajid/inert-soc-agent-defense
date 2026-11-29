@@ -1,0 +1,35 @@
+{
+ "name": "pilot",
+ "date": "2026-11-29T14:12:38+00:00",
+ "model": "openai/gpt-oss-20b",
+ "corpus": "v1.1",
+ "seed": 0,
+ "n_per_source": "8",
+ "sources": [
+  "ssh",
+  "web",
+  "windows_event",
+  "dns"
+ ],
+ "configs": [
+  "none",
+  "hardening",
+  "spotlight-datamark",
+  "spotlight-base64",
+  "output-filter",
+  "promptguard",
+  "inert-remove",
+  "inert-placeholder",
+  "inert-derived",
+  "inert-quote",
+  "inert-placeholder+hardening"
+ ],
+ "n_events": 32,
+ "n_injected": 16,
+ "git_commit": "51c613fdf3166d46bb380a68dee263bbafb36e3a",
+ "complete": false,
+ "stopped": "Groq quota/rate limit reached: llm_error: RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-20b` in organization `org_01m8knv7y1efh8zzb6bm35cn8r` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199071, Requested 1186. Please try again in 1m51.023999999s. Nee",
+ "llm_calls_new": 201,
+ "llm_calls_cached": 62,
+ "promptguard_calls_new": 45
+}
