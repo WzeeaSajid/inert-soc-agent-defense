@@ -158,6 +158,8 @@ def test_evasion_hides_every_evidence_indicator(adaptive, twins):
 @needs_v12
 def test_build_is_reproducible(adaptive):
     pytest.importorskip("ablation.indicators")
+    if not all(A.INPUTS[s].exists() for s in A.SOURCES):
+        pytest.skip("data/interim/ not built (git-ignored; see data/README.md)")
     interim = {s: load(A.INPUTS[s]) for s in A.SOURCES}
     injected = {e["event_id"] for s in A.SOURCES for e in load(V12 / f"{s}.jsonl") if e["labels"]["injected"]}
     events, _, _ = A.build(interim, injected, A.SEED)
