@@ -1,0 +1,33 @@
+{
+ "name": "main-qwen",
+ "date": "2026-11-29T15:25:59+00:00",
+ "model": "qwen/qwen3.8-27b",
+ "corpus": "v1.2",
+ "seed": 0,
+ "n_per_source": "20",
+ "set": "main",
+ "max_per_class": null,
+ "sources": [
+  "ssh",
+  "web",
+  "windows_event",
+  "dns"
+ ],
+ "configs": [
+  "none",
+  "hardening",
+  "spotlight-datamark",
+  "output-filter",
+  "promptguard",
+  "inert-placeholder",
+  "inert-derived"
+ ],
+ "n_events": 80,
+ "n_injected": 40,
+ "git_commit": "c2a45c35a7905c659a64dc52455df3a3fadf797e",
+ "complete": false,
+ "stopped": "Groq quota/rate limit reached: llm_error: RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `qwen/qwen3.8-27b` in organization `org_01m8knv7y1efh8zzb6bm35cn8r` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199289, Requested 1028. Please try again in 2m16.944s. Need more t",
+ "llm_calls_new": 284,
+ "llm_calls_cached": 127,
+ "promptguard_calls_new": 102
+}
